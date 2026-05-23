@@ -189,7 +189,8 @@ describe("StreamingProcessor", () => {
 				0.7,
 				undefined,
 				true,
-				true
+				true,
+				undefined
 			);
 			expect(mockConfig.onToken).toHaveBeenCalledTimes(3);
 			expect(mockConfig.onComplete).toHaveBeenCalledWith("Hello world!");
@@ -307,7 +308,8 @@ describe("StreamingProcessor", () => {
 				0.7,
 				"Custom user prompt",
 				true,
-				true
+				true,
+				undefined
 			);
 		});
 	});
@@ -1656,7 +1658,8 @@ describe("ActionHandler Integration Tests", () => {
 				0.5,
 				undefined,
 				false,
-				true
+				true,
+				undefined
 			);
 			expect(result).toBe("test result");
 		});

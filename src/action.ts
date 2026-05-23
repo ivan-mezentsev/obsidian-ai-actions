@@ -1,6 +1,7 @@
 import type { AIModel, AIProviderType } from "./types";
 import type { AIEditorSettings } from "./settings";
 import { waitForAI } from "@obsidian-ai-providers/sdk";
+import type { ReasoningEffort } from "./llm/reasoning_effort";
 
 export enum Selection {
 	ALL = "ALL",
@@ -26,6 +27,7 @@ export interface UserAction {
 	temperature?: number; // Temperature setting for AI model
 	locationExtra?: { fileName: string };
 	showModalWindow?: boolean; // Show modal window with results
+	reasoningEffort?: ReasoningEffort;
 }
 
 const SELECTION_SETTING: { [key: string]: string } = {

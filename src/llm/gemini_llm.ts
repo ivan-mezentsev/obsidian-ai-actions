@@ -6,6 +6,16 @@ import {
 	GeminiThinkingStreamFormatter,
 	type GeminiResponseLike,
 } from "../utils/thinking-tags-gemini";
+import {
+	getGeminiThinkingLevel,
+	type GeminiThinkingLevel,
+	type ReasoningEffort,
+} from "./reasoning_effort";
+
+type GeminiThinkingConfig = {
+	includeThoughts?: boolean;
+	thinkingLevel?: GeminiThinkingLevel;
+};
 
 export class GeminiLLM extends BaseProviderLLM {
 	private client: GoogleGenAI;
@@ -40,7 +50,8 @@ export class GeminiLLM extends BaseProviderLLM {
 		temperature?: number,
 		userPrompt?: string,
 		streaming: boolean = false,
-		systemPromptSupport?: boolean
+		systemPromptSupport?: boolean,
+		reasoningEffort?: ReasoningEffort
 	): Promise<string | void> {
 		try {
 			const useSystemPrompt = systemPromptSupport !== false;
@@ -66,16 +77,22 @@ export class GeminiLLM extends BaseProviderLLM {
 			const config: {
 				temperature?: number;
 				systemInstruction?: string;
-				thinkingConfig?: {
-					includeThoughts: boolean;
-				};
+				thinkingConfig?: GeminiThinkingConfig;
 			} = {
 				...this.getTemperatureParam(temperature),
 			};
+			const thinkingLevel = getGeminiThinkingLevel(reasoningEffort);
 
 			if (this.supportsThoughtSummaries()) {
 				config.thinkingConfig = {
 					includeThoughts: true,
+				};
+			}
+
+			if (thinkingLevel) {
+				config.thinkingConfig = {
+					...config.thinkingConfig,
+					thinkingLevel,
 				};
 			}
 

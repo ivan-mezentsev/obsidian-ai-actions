@@ -1,3 +1,5 @@
+import type { ReasoningEffort } from "./reasoning_effort";
+
 export abstract class LLM {
 	// For streaming mode, this is the timeout between each callback
 	// For non-streaming mode, this is the timeout for the whole query
@@ -25,7 +27,8 @@ export abstract class LLM {
 		temperature?: number,
 		userPrompt?: string,
 		streaming?: boolean,
-		systemPromptSupport?: boolean
+		systemPromptSupport?: boolean,
+		reasoningEffort?: ReasoningEffort
 	): Promise<string | void>;
 
 	async autocompleteStreaming(
@@ -56,6 +59,7 @@ export abstract class LLM {
 			temperature,
 			userPrompt,
 			true,
+			undefined,
 			undefined
 		);
 		return new Promise<void>((resolve, reject) => {

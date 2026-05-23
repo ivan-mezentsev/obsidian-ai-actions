@@ -1,5 +1,6 @@
 import { BaseProviderLLM } from "./base_provider_llm";
 import type { AIProvider } from "../types";
+import { getOllamaThinkParam, type ReasoningEffort } from "./reasoning_effort";
 
 function getRecordProp(obj: unknown, key: string): unknown {
 	if (typeof obj !== "object" || obj === null) return undefined;
@@ -44,7 +45,8 @@ export class OllamaLLM extends BaseProviderLLM {
 		temperature?: number,
 		userPrompt?: string,
 		streaming: boolean = false,
-		systemPromptSupport: boolean = true
+		systemPromptSupport: boolean = true,
+		reasoningEffort?: ReasoningEffort
 	): Promise<string | void> {
 		let requestPrompt: string;
 		let systemPrompt: string | undefined;
@@ -65,6 +67,7 @@ export class OllamaLLM extends BaseProviderLLM {
 			model: string;
 			prompt: string;
 			stream: boolean;
+			think?: false | "low" | "medium" | "high";
 			options?: {
 				temperature?: number;
 			};
@@ -74,6 +77,10 @@ export class OllamaLLM extends BaseProviderLLM {
 			prompt: requestPrompt,
 			stream: streaming,
 		};
+		const resolvedReasoningEffort = getOllamaThinkParam(reasoningEffort);
+		if (resolvedReasoningEffort) {
+			body.think = resolvedReasoningEffort;
+		}
 		const temperatureParam = this.getTemperatureParam(temperature);
 		if (temperatureParam.temperature !== undefined) {
 			body.options = temperatureParam;

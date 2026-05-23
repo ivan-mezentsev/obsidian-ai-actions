@@ -11,6 +11,10 @@ import { ModalBoxManager } from "./modal-box-manager";
 import { spinnerEditorExtension } from "./spinnerPlugin";
 import { initAI } from "@obsidian-ai-providers/sdk";
 import type { AIProvider, AIProviderType } from "./types";
+import {
+	DEFAULT_REASONING_EFFORT,
+	isReasoningEffort,
+} from "./llm/reasoning_effort";
 
 const DEFAULT_SETTINGS: AIEditorSettings = {
 	customActions: DEFAULT_ACTIONS,
@@ -23,6 +27,7 @@ const DEFAULT_SETTINGS: AIEditorSettings = {
 		model: "",
 		temperature: undefined,
 		showModalWindow: true,
+		reasoningEffort: DEFAULT_REASONING_EFFORT,
 	},
 	// New provider-based settings
 	aiProviders: {
@@ -148,8 +153,16 @@ export default class AIEditor extends Plugin {
 			migrationNeeded = true;
 		}
 
+		if (migrateReasoningEffort(this.settings.quickPrompt)) {
+			migrationNeeded = true;
+		}
+
 		this.settings.customActions.forEach(action => {
 			if (removeLegacyMaxOutputTokens(action)) {
+				migrationNeeded = true;
+			}
+
+			if (migrateReasoningEffort(action)) {
 				migrationNeeded = true;
 			}
 		});
@@ -261,4 +274,30 @@ function removeLegacyMaxOutputTokens(action: UserAction): boolean {
 
 	delete legacyAction.maxOutputTokens;
 	return true;
+}
+
+function migrateReasoningEffort(action: UserAction): boolean {
+	const legacyAction = action as Omit<UserAction, "reasoningEffort"> & {
+		reasoningEffort?: unknown;
+	};
+
+	if (
+		!Object.prototype.hasOwnProperty.call(legacyAction, "reasoningEffort")
+	) {
+		action.reasoningEffort = DEFAULT_REASONING_EFFORT;
+		return true;
+	}
+
+	if (legacyAction.reasoningEffort === "nono") {
+		action.reasoningEffort = "none";
+		return true;
+	}
+
+	if (!isReasoningEffort(legacyAction.reasoningEffort)) {
+		throw new Error(
+			`Unsupported reasoning effort in settings: ${String(legacyAction.reasoningEffort)}`
+		);
+	}
+
+	return false;
 }

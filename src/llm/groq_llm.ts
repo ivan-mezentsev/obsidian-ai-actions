@@ -1,5 +1,9 @@
 import { BaseProviderLLM } from "./base_provider_llm";
 import type { AIProvider } from "../types";
+import {
+	assertReasoningEffortSupported,
+	type ReasoningEffort,
+} from "./reasoning_effort";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null;
@@ -62,8 +66,11 @@ export class GroqLLM extends BaseProviderLLM {
 		temperature?: number,
 		userPrompt?: string,
 		streaming: boolean = false,
-		systemPromptSupport: boolean = true
+		systemPromptSupport: boolean = true,
+		reasoningEffort?: ReasoningEffort
 	): Promise<string | void> {
+		assertReasoningEffortSupported("Groq", reasoningEffort);
+
 		const promptRole = systemPromptSupport ? "system" : "user";
 
 		const messages = userPrompt

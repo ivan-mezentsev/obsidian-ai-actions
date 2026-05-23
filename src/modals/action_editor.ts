@@ -11,6 +11,11 @@ import { DeletionModal } from "./deletion";
 import AIEditor from "src/main";
 import { FilterableDropdown } from "../components/FilterableDropdown";
 import type { FilterableDropdownOption } from "../components/FilterableDropdown";
+import {
+	DEFAULT_REASONING_EFFORT,
+	getReasoningEffortDictionary,
+} from "../llm/reasoning_effort";
+import type { ReasoningEffort } from "../llm/reasoning_effort";
 
 export class ActionEditModal extends Modal {
 	action: UserAction;
@@ -177,6 +182,20 @@ export class ActionEditModal extends Modal {
 						this.action.temperature = parseFloat(value);
 					}
 				});
+			});
+
+		new Setting(contentEl)
+			.setName("Reasoning effort")
+			.setDesc("Controls reasoning depth for providers that support it.")
+			.addDropdown(dropdown => {
+				dropdown
+					.addOptions(getReasoningEffortDictionary())
+					.setValue(
+						this.action.reasoningEffort ?? DEFAULT_REASONING_EFFORT
+					)
+					.onChange(value => {
+						this.action.reasoningEffort = value as ReasoningEffort;
+					});
 			});
 
 		new Setting(contentEl)

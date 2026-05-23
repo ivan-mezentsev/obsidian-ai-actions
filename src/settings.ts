@@ -17,6 +17,7 @@ import type {
 	IAIProvider,
 	IAIProvidersService,
 } from "@obsidian-ai-providers/sdk";
+import { DEFAULT_REASONING_EFFORT } from "./llm/reasoning_effort";
 
 export interface AIEditorSettings {
 	customActions: Array<UserAction>;
@@ -236,6 +237,7 @@ export class AIEditorSettingTab extends PluginSettingTab {
 			format: "{{result}}\n",
 			model: defaultModelId,
 			temperature: undefined,
+			reasoningEffort: DEFAULT_REASONING_EFFORT,
 		};
 		new ActionEditModal(
 			this.app,

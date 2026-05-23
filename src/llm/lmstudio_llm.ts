@@ -1,5 +1,9 @@
 import { BaseProviderLLM } from "./base_provider_llm";
 import type { AIProvider } from "../types";
+import {
+	assertReasoningEffortSupported,
+	type ReasoningEffort,
+} from "./reasoning_effort";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null;
@@ -100,8 +104,11 @@ export class LMStudioLLM extends BaseProviderLLM {
 		temperature?: number,
 		userPrompt?: string,
 		streaming: boolean = false,
-		systemPromptSupport?: boolean
+		systemPromptSupport?: boolean,
+		reasoningEffort?: ReasoningEffort
 	): Promise<string | void> {
+		assertReasoningEffortSupported("LM Studio", reasoningEffort);
+
 		// Determine the role for the prompt based on systemPromptSupport
 		const promptRole = systemPromptSupport !== false ? "system" : "user";
 
