@@ -105,7 +105,7 @@ export class AnthropicLLM extends BaseProviderLLM {
 						];
 			}
 
-			const thinkingConfig = getAnthropicThinkingConfig(reasoningEffort);
+			const reasoningConfig = getAnthropicThinkingConfig(reasoningEffort);
 
 			if (streaming && callback) {
 				// Streaming mode
@@ -121,8 +121,12 @@ export class AnthropicLLM extends BaseProviderLLM {
 					requestParams.system = systemPrompt;
 				}
 
-				if (thinkingConfig) {
-					requestParams.thinking = thinkingConfig;
+				if (reasoningConfig?.thinking) {
+					requestParams.thinking = reasoningConfig.thinking;
+				}
+
+				if (reasoningConfig?.output_config) {
+					requestParams.output_config = reasoningConfig.output_config;
 				}
 
 				const stream = await this.client.messages.create(requestParams);
@@ -149,8 +153,12 @@ export class AnthropicLLM extends BaseProviderLLM {
 					requestParams.system = systemPrompt;
 				}
 
-				if (thinkingConfig) {
-					requestParams.thinking = thinkingConfig;
+				if (reasoningConfig?.thinking) {
+					requestParams.thinking = reasoningConfig.thinking;
+				}
+
+				if (reasoningConfig?.output_config) {
+					requestParams.output_config = reasoningConfig.output_config;
 				}
 
 				const message =

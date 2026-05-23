@@ -153,23 +153,33 @@ export function getGeminiThinkingLevel(
 	}
 }
 
+export type AnthropicEffort = "low" | "medium" | "high" | "max";
+
+export interface AnthropicReasoningConfig {
+	thinking?:
+		| { type: "disabled" }
+		| { type: "adaptive"; summarized?: boolean };
+	output_config?: { effort: AnthropicEffort };
+}
+
 export function getAnthropicThinkingConfig(
 	reasoningEffort?: ReasoningEffort
-):
-	| { type: "disabled" }
-	| { type: "enabled"; budget_tokens: number }
-	| undefined {
+): AnthropicReasoningConfig | undefined {
 	switch (reasoningEffort) {
 		case "none":
-			return { type: "disabled" };
+			// Disable extended thinking entirely.
+			return { thinking: { type: "disabled" } };
 		case "low":
-			return { type: "enabled", budget_tokens: 1024 };
 		case "medium":
-			return { type: "enabled", budget_tokens: 8192 };
 		case "high":
-			return { type: "enabled", budget_tokens: 24576 };
 		case "max":
-			return { type: "enabled", budget_tokens: 63999 };
+			// Use adaptive thinking together with output_config.effort, the
+			// recommended API for Claude Opus 4.6+ / Sonnet 4.6+ / Opus 4.7.
+			// See https://platform.claude.com/docs/en/build-with-claude/effort
+			return {
+				thinking: { type: "adaptive" },
+				output_config: { effort: reasoningEffort },
+			};
 		case "default":
 		case undefined:
 			return undefined;

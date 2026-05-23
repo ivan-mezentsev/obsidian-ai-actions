@@ -68,23 +68,23 @@ describe("reasoning effort", () => {
 	it("maps Anthropic thinking configs", () => {
 		expect(getAnthropicThinkingConfig("default")).toBeUndefined();
 		expect(getAnthropicThinkingConfig("none")).toEqual({
-			type: "disabled",
+			thinking: { type: "disabled" },
 		});
 		expect(getAnthropicThinkingConfig("low")).toEqual({
-			type: "enabled",
-			budget_tokens: 1024,
+			thinking: { type: "adaptive" },
+			output_config: { effort: "low" },
 		});
 		expect(getAnthropicThinkingConfig("medium")).toEqual({
-			type: "enabled",
-			budget_tokens: 8192,
+			thinking: { type: "adaptive" },
+			output_config: { effort: "medium" },
 		});
 		expect(getAnthropicThinkingConfig("high")).toEqual({
-			type: "enabled",
-			budget_tokens: 24576,
+			thinking: { type: "adaptive" },
+			output_config: { effort: "high" },
 		});
 		expect(getAnthropicThinkingConfig("max")).toEqual({
-			type: "enabled",
-			budget_tokens: 63999,
+			thinking: { type: "adaptive" },
+			output_config: { effort: "max" },
 		});
 	});
 });
