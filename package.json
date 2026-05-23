@@ -54,9 +54,9 @@
 		"@anthropic-ai/sdk": "^0.98.0",
 		"@codemirror/state": "6.5.3",
 		"@codemirror/view": "6.39.9",
-		"@google/genai": "^1.11.0",
+		"@google/genai": "^2.6.0",
 		"@obsidian-ai-providers/sdk": "^1.2.0",
-		"openai": "^5.10.2"
+		"openai": "^6.39.0"
 	},
 	"overrides": {
 		"glob": "^10.4.5",

@@ -1,6 +1,6 @@
 import { BaseProviderLLM } from "./base_provider_llm";
 import type { AIProvider } from "../types";
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import {
 	extractGeminiDisplayText,
 	GeminiThinkingStreamFormatter,
@@ -14,8 +14,34 @@ import {
 
 type GeminiThinkingConfig = {
 	includeThoughts?: boolean;
-	thinkingLevel?: GeminiThinkingLevel;
+	thinkingLevel?: ThinkingLevel;
 };
+
+/**
+ * Map our domain-level thinking level (lowercase string) to the SDK's
+ * `ThinkingLevel` string-enum. Since `@google/genai` v2.x the SDK uses
+ * UPPERCASE enum values (`MINIMAL`/`LOW`/`MEDIUM`/`HIGH`) for
+ * `ThinkingConfig.thinkingLevel`, while we keep the domain type as a stable
+ * lowercase literal union (see `reasoning_effort.ts`).
+ */
+function toSdkThinkingLevel(level: GeminiThinkingLevel): ThinkingLevel {
+	switch (level) {
+		case "minimal":
+			return ThinkingLevel.MINIMAL;
+		case "low":
+			return ThinkingLevel.LOW;
+		case "medium":
+			return ThinkingLevel.MEDIUM;
+		case "high":
+			return ThinkingLevel.HIGH;
+		default: {
+			const exhaustiveCheck: never = level;
+			throw new Error(
+				`Unsupported Gemini thinking level: ${String(exhaustiveCheck)}`
+			);
+		}
+	}
+}
 
 export class GeminiLLM extends BaseProviderLLM {
 	private client: GoogleGenAI;
@@ -92,7 +118,7 @@ export class GeminiLLM extends BaseProviderLLM {
 			if (thinkingLevel) {
 				config.thinkingConfig = {
 					...config.thinkingConfig,
-					thinkingLevel,
+					thinkingLevel: toSdkThinkingLevel(thinkingLevel),
 				};
 			}
 
