@@ -1,5 +1,9 @@
 import { BaseProviderLLM } from "./base_provider_llm";
 import type { AIProvider } from "../types";
+import {
+	getOpenAICompatibleReasoningEffort,
+	type ReasoningEffort,
+} from "./reasoning_effort";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null;
@@ -120,7 +124,8 @@ export class OpenRouterLLM extends BaseProviderLLM {
 		temperature?: number,
 		userPrompt?: string,
 		streaming: boolean = false,
-		systemPromptSupport: boolean = true
+		systemPromptSupport: boolean = true,
+		reasoningEffort?: ReasoningEffort
 	): Promise<string | void> {
 		const messages = systemPromptSupport
 			? userPrompt
@@ -148,6 +153,9 @@ export class OpenRouterLLM extends BaseProviderLLM {
 			model: this.modelName,
 			messages: messages,
 			...this.getTemperatureParam(temperature),
+			...getReasoningParam(
+				getOpenAICompatibleReasoningEffort(reasoningEffort)
+			),
 			stream: streaming,
 		};
 
@@ -246,4 +254,10 @@ export class OpenRouterLLM extends BaseProviderLLM {
 			return result;
 		}
 	}
+}
+
+function getReasoningParam(
+	reasoningEffort: ReturnType<typeof getOpenAICompatibleReasoningEffort>
+): { reasoning?: { effort: NonNullable<typeof reasoningEffort> } } {
+	return reasoningEffort ? { reasoning: { effort: reasoningEffort } } : {};
 }

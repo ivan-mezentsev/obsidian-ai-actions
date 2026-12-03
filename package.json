@@ -25,10 +25,10 @@
 	"author": "Ivan Mezentsev",
 	"license": "MIT",
 	"devDependencies": {
+		"@eslint-community/eslint-plugin-eslint-comments": "^4.6.0",
 		"@tsconfig/svelte": "^5.0.4",
 		"@types/jest": "^30.0.0",
 		"@types/node": "^24.1.0",
-		"@eslint-community/eslint-plugin-eslint-comments": "^4.6.0",
 		"@typescript-eslint/eslint-plugin": "^8.38.0",
 		"@typescript-eslint/parser": "^8.38.0",
 		"esbuild": "^0.25.0",
@@ -51,12 +51,12 @@
 		"typescript": "^5.6.2"
 	},
 	"dependencies": {
-		"@anthropic-ai/sdk": "^0.57.0",
+		"@anthropic-ai/sdk": "^0.98.0",
 		"@codemirror/state": "6.5.3",
 		"@codemirror/view": "6.39.9",
-		"@google/genai": "^1.11.0",
+		"@google/genai": "^2.6.0",
 		"@obsidian-ai-providers/sdk": "^1.2.0",
-		"openai": "^5.10.2"
+		"openai": "^6.39.0"
 	},
 	"overrides": {
 		"glob": "^10.4.5",

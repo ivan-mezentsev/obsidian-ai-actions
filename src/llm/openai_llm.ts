@@ -1,5 +1,9 @@
 import OpenAI from "openai";
 import { LLM } from "./base";
+import {
+	getOpenAICompletionsReasoningEffort,
+	type ReasoningEffort,
+} from "./reasoning_effort";
 
 type AsyncIterableLike<T> = {
 	[Symbol.asyncIterator](): {
@@ -111,7 +115,8 @@ export class OpenAILLM extends LLM {
 		temperature?: number,
 		userPrompt?: string,
 		streaming: boolean = false,
-		systemPromptSupport: boolean = true
+		systemPromptSupport: boolean = true,
+		reasoningEffort?: ReasoningEffort
 	): Promise<string | void> {
 		try {
 			const messages = systemPromptSupport
@@ -140,6 +145,9 @@ export class OpenAILLM extends LLM {
 				model: this.model,
 				messages: messages,
 				...this.getTemperatureParam(temperature),
+				...getReasoningEffortParam(
+					getOpenAICompletionsReasoningEffort(reasoningEffort)
+				),
 			};
 
 			if (streaming && callback) {
@@ -215,4 +223,10 @@ export class OpenAILLM extends LLM {
 			throw error;
 		}
 	}
+}
+
+function getReasoningEffortParam(
+	reasoningEffort: ReturnType<typeof getOpenAICompletionsReasoningEffort>
+): { reasoning_effort?: NonNullable<typeof reasoningEffort> } {
+	return reasoningEffort ? { reasoning_effort: reasoningEffort } : {};
 }

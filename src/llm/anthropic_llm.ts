@@ -1,6 +1,10 @@
 import { BaseProviderLLM } from "./base_provider_llm";
 import type { AIProvider } from "../types";
 import Anthropic from "@anthropic-ai/sdk";
+import {
+	getAnthropicThinkingConfig,
+	type ReasoningEffort,
+} from "./reasoning_effort";
 
 export class AnthropicLLM extends BaseProviderLLM {
 	private client: Anthropic;
@@ -44,7 +48,8 @@ export class AnthropicLLM extends BaseProviderLLM {
 		temperature?: number,
 		userPrompt?: string,
 		streaming: boolean = false,
-		systemPromptSupport: boolean = true
+		systemPromptSupport: boolean = true,
+		reasoningEffort?: ReasoningEffort
 	): Promise<string | void> {
 		try {
 			let messages: Array<{ role: "user"; content: string }>;
@@ -100,6 +105,8 @@ export class AnthropicLLM extends BaseProviderLLM {
 						];
 			}
 
+			const reasoningConfig = getAnthropicThinkingConfig(reasoningEffort);
+
 			if (streaming && callback) {
 				// Streaming mode
 				const requestParams: Anthropic.MessageCreateParams = {
@@ -112,6 +119,14 @@ export class AnthropicLLM extends BaseProviderLLM {
 
 				if (systemPrompt) {
 					requestParams.system = systemPrompt;
+				}
+
+				if (reasoningConfig?.thinking) {
+					requestParams.thinking = reasoningConfig.thinking;
+				}
+
+				if (reasoningConfig?.output_config) {
+					requestParams.output_config = reasoningConfig.output_config;
 				}
 
 				const stream = await this.client.messages.create(requestParams);
@@ -136,6 +151,14 @@ export class AnthropicLLM extends BaseProviderLLM {
 
 				if (systemPrompt) {
 					requestParams.system = systemPrompt;
+				}
+
+				if (reasoningConfig?.thinking) {
+					requestParams.thinking = reasoningConfig.thinking;
+				}
+
+				if (reasoningConfig?.output_config) {
+					requestParams.output_config = reasoningConfig.output_config;
 				}
 
 				const message =

@@ -1,6 +1,10 @@
 import OpenAI from "openai";
 import { LLM } from "./base";
 import { OpenAIModel } from "./openai_llm";
+import {
+	getOpenAIResponsesReasoningEffort,
+	type ReasoningEffort,
+} from "./reasoning_effort";
 
 type AsyncIterableLike<T> = {
 	[Symbol.asyncIterator](): {
@@ -139,16 +143,16 @@ export class OpenAIResponsesLLM extends LLM {
 		temperature?: number,
 		userPrompt?: string,
 		streaming: boolean = false,
-		systemPromptSupport: boolean = true
+		systemPromptSupport: boolean = true,
+		reasoningEffort?: ReasoningEffort
 	): Promise<string | void> {
 		try {
-			const reasoningConfig = this.reasoningSummarySupported
-				? {
-						reasoning: {
-							summary: "auto" as const,
-						},
-					}
-				: {};
+			const resolvedReasoningEffort =
+				getOpenAIResponsesReasoningEffort(reasoningEffort);
+			const reasoningConfig = getReasoningConfig(
+				resolvedReasoningEffort,
+				this.reasoningSummarySupported
+			);
 
 			const baseRequestData = {
 				model: this.model,
@@ -231,4 +235,29 @@ export class OpenAIResponsesLLM extends LLM {
 			throw error;
 		}
 	}
+}
+
+function getReasoningConfig(
+	reasoningEffort: ReturnType<typeof getOpenAIResponsesReasoningEffort>,
+	reasoningSummarySupported: boolean
+): {
+	reasoning?: {
+		effort?: NonNullable<typeof reasoningEffort>;
+		summary?: "auto";
+	};
+} {
+	const reasoning: {
+		effort?: NonNullable<typeof reasoningEffort>;
+		summary?: "auto";
+	} = {};
+
+	if (reasoningEffort) {
+		reasoning.effort = reasoningEffort;
+	}
+
+	if (reasoningSummarySupported) {
+		reasoning.summary = "auto";
+	}
+
+	return Object.keys(reasoning).length > 0 ? { reasoning } : {};
 }

@@ -1,5 +1,9 @@
 import { LLM } from "./base";
 import { waitForAI } from "@obsidian-ai-providers/sdk";
+import {
+	assertReasoningEffortSupported,
+	type ReasoningEffort,
+} from "./reasoning_effort";
 
 export class PluginAIProvidersLLM extends LLM {
 	private pluginAIProviderId: string;
@@ -16,8 +20,11 @@ export class PluginAIProvidersLLM extends LLM {
 		temperature?: number,
 		userPrompt?: string,
 		streaming: boolean = false,
-		_systemPromptSupport?: boolean
+		_systemPromptSupport?: boolean,
+		reasoningEffort?: ReasoningEffort
 	): Promise<string | void> {
+		assertReasoningEffortSupported("AI Providers plugin", reasoningEffort);
+
 		const { promise } = await waitForAI();
 		const aiProviders = await promise;
 

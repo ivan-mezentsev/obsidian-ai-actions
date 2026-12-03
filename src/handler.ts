@@ -156,7 +156,8 @@ export class StreamingProcessor {
 				config.action.temperature,
 				config.userPrompt,
 				true, // streaming enabled
-				systemPromptSupport
+				systemPromptSupport,
+				config.action.reasoningEffort
 			);
 
 			// Check if cancelled during streaming
@@ -948,7 +949,8 @@ export class ActionHandler {
 			userAction.temperature,
 			undefined,
 			false,
-			systemPromptSupport
+			systemPromptSupport,
+			userAction.reasoningEffort
 		);
 		return result as string;
 	}
@@ -970,7 +972,8 @@ export class ActionHandler {
 			userAction.temperature,
 			userPrompt,
 			true,
-			systemPromptSupport
+			systemPromptSupport,
+			userAction.reasoningEffort
 		);
 	}
 

@@ -1,11 +1,47 @@
 import { BaseProviderLLM } from "./base_provider_llm";
 import type { AIProvider } from "../types";
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import {
 	extractGeminiDisplayText,
 	GeminiThinkingStreamFormatter,
 	type GeminiResponseLike,
 } from "../utils/thinking-tags-gemini";
+import {
+	getGeminiThinkingLevel,
+	type GeminiThinkingLevel,
+	type ReasoningEffort,
+} from "./reasoning_effort";
+
+type GeminiThinkingConfig = {
+	includeThoughts?: boolean;
+	thinkingLevel?: ThinkingLevel;
+};
+
+/**
+ * Map our domain-level thinking level (lowercase string) to the SDK's
+ * `ThinkingLevel` string-enum. Since `@google/genai` v2.x the SDK uses
+ * UPPERCASE enum values (`MINIMAL`/`LOW`/`MEDIUM`/`HIGH`) for
+ * `ThinkingConfig.thinkingLevel`, while we keep the domain type as a stable
+ * lowercase literal union (see `reasoning_effort.ts`).
+ */
+function toSdkThinkingLevel(level: GeminiThinkingLevel): ThinkingLevel {
+	switch (level) {
+		case "minimal":
+			return ThinkingLevel.MINIMAL;
+		case "low":
+			return ThinkingLevel.LOW;
+		case "medium":
+			return ThinkingLevel.MEDIUM;
+		case "high":
+			return ThinkingLevel.HIGH;
+		default: {
+			const exhaustiveCheck: never = level;
+			throw new Error(
+				`Unsupported Gemini thinking level: ${String(exhaustiveCheck)}`
+			);
+		}
+	}
+}
 
 export class GeminiLLM extends BaseProviderLLM {
 	private client: GoogleGenAI;
@@ -40,7 +76,8 @@ export class GeminiLLM extends BaseProviderLLM {
 		temperature?: number,
 		userPrompt?: string,
 		streaming: boolean = false,
-		systemPromptSupport?: boolean
+		systemPromptSupport?: boolean,
+		reasoningEffort?: ReasoningEffort
 	): Promise<string | void> {
 		try {
 			const useSystemPrompt = systemPromptSupport !== false;
@@ -66,16 +103,22 @@ export class GeminiLLM extends BaseProviderLLM {
 			const config: {
 				temperature?: number;
 				systemInstruction?: string;
-				thinkingConfig?: {
-					includeThoughts: boolean;
-				};
+				thinkingConfig?: GeminiThinkingConfig;
 			} = {
 				...this.getTemperatureParam(temperature),
 			};
+			const thinkingLevel = getGeminiThinkingLevel(reasoningEffort);
 
 			if (this.supportsThoughtSummaries()) {
 				config.thinkingConfig = {
 					includeThoughts: true,
+				};
+			}
+
+			if (thinkingLevel) {
+				config.thinkingConfig = {
+					...config.thinkingConfig,
+					thinkingLevel: toSdkThinkingLevel(thinkingLevel),
 				};
 			}
 
