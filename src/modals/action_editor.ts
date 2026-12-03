@@ -58,23 +58,10 @@ export class ActionEditModal extends Modal {
 			}
 		);
 
-		new Setting(contentEl)
+		const modelSetting = new Setting(contentEl)
 			.setName("LLM")
-			.setDesc("The large language model to use for this action")
-			.addButton(button => {
-				// This is a placeholder button that we'll replace with our custom dropdown
-				button.setButtonText("Select model");
-				button.onClick(() => {
-					// This will be replaced by our custom dropdown functionality
-				});
-			});
-
-		// Replace the button with our custom filterable dropdown
-		const modelSetting = contentEl.lastElementChild as HTMLElement;
-		const modelSettingControl = modelSetting.querySelector(
-			".setting-item-control"
-		) as HTMLElement;
-		modelSettingControl.empty();
+			.setDesc("The large language model to use for this action");
+		const modelSettingControl = modelSetting.controlEl;
 
 		const availableModels = await getAvailableModelsWithPluginAIProviders(
 			this.plugin.settings
@@ -110,7 +97,6 @@ export class ActionEditModal extends Modal {
 					return {
 						value: model.id,
 						label: displayName,
-						model: model,
 					};
 				}
 			);
@@ -120,6 +106,7 @@ export class ActionEditModal extends Modal {
 
 			// Create the filterable dropdown
 			this.modelDropdown = new FilterableDropdown(
+				this.app,
 				modelSettingControl,
 				options,
 				currentModelId,
@@ -261,7 +248,7 @@ export class ActionEditModal extends Modal {
 					let onDelete = this.onDelete;
 					button
 						.setButtonText("Delete")
-						.setWarning()
+						.setDestructive()
 						.onClick(() => {
 							new DeletionModal(this.app, () => {
 								onDelete();

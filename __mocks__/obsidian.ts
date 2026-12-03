@@ -36,15 +36,60 @@ export class Plugin {
 	}
 }
 
+export abstract class AbstractInputSuggest<T> {
+	constructor(
+		_app: App,
+		private readonly input: HTMLInputElement
+	) {}
+
+	setValue(value: string) {
+		this.input.value = value;
+	}
+	getValue() {
+		return this.input.value;
+	}
+	close() {}
+	protected abstract getSuggestions(query: string): T[] | Promise<T[]>;
+}
+
+export class TextComponent {
+	readonly inputEl: HTMLInputElement;
+	constructor(container: HTMLElement) {
+		this.inputEl = container.appendChild(document.createElement("input"));
+	}
+	setPlaceholder(value: string) {
+		this.inputEl.placeholder = value;
+		return this;
+	}
+	setValue(value: string) {
+		this.inputEl.value = value;
+		return this;
+	}
+	onChange(callback: (value: string) => void) {
+		this.inputEl.addEventListener("input", () =>
+			callback(this.inputEl.value)
+		);
+		return this;
+	}
+}
+
 export class Setting {
-	constructor(public containerEl: HTMLElement) {}
+	readonly controlEl: HTMLDivElement;
+	constructor(public containerEl: HTMLElement) {
+		this.controlEl = containerEl.createDiv();
+	}
 	setName() {
 		return this;
 	}
 	setDesc() {
 		return this;
 	}
-	addText() {
+	clear() {
+		this.controlEl.replaceChildren();
+		return this;
+	}
+	addText(callback: (text: TextComponent) => void) {
+		callback(new TextComponent(this.controlEl));
 		return this;
 	}
 	addButton() {
@@ -67,6 +112,7 @@ export class PluginSettingTab {
 }
 
 export class Modal {
+	readonly contentEl = document.createElement("div");
 	constructor(public app: MockApp) {}
 	open() {}
 	close() {}

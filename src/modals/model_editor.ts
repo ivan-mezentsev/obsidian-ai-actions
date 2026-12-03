@@ -83,15 +83,7 @@ export class ModelEditModal extends Modal {
 
 		this.modelNameSetting = new Setting(contentEl)
 			.setName("Model name (API)")
-			.setDesc("Enter the exact model name as used by the API")
-			.addText(text => {
-				text.setPlaceholder("")
-					.setValue(this.model.modelName)
-					.onChange(value => {
-						this.model.modelName = value;
-					});
-				this.modelNameText = text;
-			});
+			.setDesc("Enter the exact model name as used by the API");
 
 		this.refreshButton = new Setting(contentEl)
 			.setName("Available models")
@@ -169,7 +161,7 @@ export class ModelEditModal extends Modal {
 				if (this.onDelete && !this.isNew) {
 					button
 						.setButtonText("Delete")
-						.setWarning()
+						.setDestructive()
 						.onClick(() => {
 							this.onDelete!();
 							this.close();
@@ -196,7 +188,6 @@ export class ModelEditModal extends Modal {
 	}
 
 	private providerDropdown: DropdownComponent | null = null;
-	private modelNameText: TextComponent | null = null;
 	private modelNameSetting: Setting;
 	private refreshButton: Setting;
 	private displayNameText: TextComponent | null = null;
@@ -223,23 +214,18 @@ export class ModelEditModal extends Modal {
 		this.modelNameSetting.clear();
 
 		const availableModels = selectedProvider?.availableModels ?? [];
-		if (availableModels.length > 0 && selectedProvider) {
+		if (availableModels.length > 0) {
 			// Prepare options for FilterableDropdown
 			const options: FilterableDropdownOption[] = availableModels.map(
 				modelName => ({
 					value: modelName,
 					label: modelName,
-					model: {
-						id: modelName,
-						name: modelName,
-						providerId: selectedProvider.id,
-						modelName: modelName,
-					},
 				})
 			);
 
 			// Create FilterableDropdown
 			this.filterableDropdown = new FilterableDropdown(
+				this.app,
 				this.modelNameSetting.controlEl,
 				options,
 				this.model.modelName,
@@ -249,7 +235,6 @@ export class ModelEditModal extends Modal {
 					this.updateDisplayNameFromModel(value);
 				}
 			);
-			this.modelNameText = null;
 			return;
 		}
 
@@ -260,7 +245,6 @@ export class ModelEditModal extends Modal {
 				.onChange(value => {
 					this.model.modelName = value;
 				});
-			this.modelNameText = text;
 		});
 	}
 

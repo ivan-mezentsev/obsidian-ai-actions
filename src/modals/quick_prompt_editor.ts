@@ -48,19 +48,10 @@ export class QuickPromptEditModal extends Modal {
 			}
 		);
 
-		new Setting(contentEl)
+		const modelSetting = new Setting(contentEl)
 			.setName("LLM")
-			.setDesc("Model auto-selected at Obsidian startup")
-			.addButton(button => {
-				button.setButtonText("Select model");
-			});
-
-		// Replace the button with our custom filterable dropdown
-		const modelSetting = contentEl.lastElementChild as HTMLElement;
-		const modelSettingControl = modelSetting.querySelector(
-			".setting-item-control"
-		) as HTMLElement;
-		modelSettingControl.empty();
+			.setDesc("Model auto-selected at Obsidian startup");
+		const modelSettingControl = modelSetting.controlEl;
 
 		const availableModels = await getAvailableModelsWithPluginAIProviders(
 			this.plugin.settings
@@ -99,7 +90,6 @@ export class QuickPromptEditModal extends Modal {
 					return {
 						value: model.id,
 						label: displayName,
-						model: model,
 					};
 				}
 			);
@@ -109,6 +99,7 @@ export class QuickPromptEditModal extends Modal {
 
 			// Create the filterable dropdown
 			this.modelDropdown = new FilterableDropdown(
+				this.app,
 				modelSettingControl,
 				options,
 				currentModelId,
