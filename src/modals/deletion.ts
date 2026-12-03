@@ -30,7 +30,7 @@ export class DeletionModal extends Modal {
 			.addButton(button => {
 				button
 					.setButtonText("Delete")
-					.setWarning()
+					.setDestructive()
 					.onClick(() => {
 						this.onDelete();
 						this.close();

@@ -97,7 +97,7 @@ export class ProviderEditModal extends Modal {
 				if (this.onDelete && !this.isNew) {
 					button
 						.setButtonText("Delete")
-						.setWarning()
+						.setDestructive()
 						.onClick(() => {
 							this.onDelete!();
 							this.close();

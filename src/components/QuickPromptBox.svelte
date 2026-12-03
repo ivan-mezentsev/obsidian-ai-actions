@@ -8,11 +8,7 @@
 	import { FilterableDropdown } from "./FilterableDropdown";
 	import type { FilterableDropdownOption } from "./FilterableDropdown";
 
-	// Get app instance from global context
-	let app: App;
-	if (typeof window !== 'undefined' && (window as any).app) {
-		app = (window as any).app;
-	}
+	export let app: App;
 
 	export let visible: boolean = false;
 	export let prompt: string = "";
@@ -121,7 +117,7 @@
 
 	// Update dropdown when selectedModelId changes externally
 	$: if (modelDropdown && selectedModelId) {
-		modelDropdown.setValue(selectedModelId);
+		modelDropdown.setSelectedValue(selectedModelId);
 	}
 
 	function initializeModelDropdown() {
@@ -138,13 +134,13 @@
 			const displayName = `${model.name} (${providerName})`;
 			return {
 				value: model.id,
-				label: displayName,
-				model: model
+				label: displayName
 			};
 		});
 
 		// Create the filterable dropdown
 		modelDropdown = new FilterableDropdown(
+			app,
 			modelDropdownEl,
 			options,
 			selectedModelId || availableModels[0].id,
@@ -191,6 +187,7 @@
 		setTimeout(updateControlSizeFromDropdown, 0);
 		return () => {
 			window.removeEventListener('resize', resizeHandler);
+			destroyModelDropdown();
 		};
 	});
 
@@ -237,6 +234,7 @@
 	}
 
 	export function hide() {
+		modelDropdown?.close();
 		visible = false;
 		// Don't clear prompt here to preserve user input
 
@@ -486,7 +484,7 @@
 
 	.quick-prompt-box {
 		position: absolute;
-		z-index: 1000;
+		z-index: var(--layer-popover);
 		background-color: var(--background-primary);
 		border: 1px solid var(--interactive-accent);
 		border-radius: 8px;

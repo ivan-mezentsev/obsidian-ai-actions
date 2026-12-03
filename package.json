@@ -1,6 +1,6 @@
 {
 	"name": "obsidian-ai-actions",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "Integrates AI actions into your note-taking workflow.",
 	"main": "main.js",
 	"scripts": {
@@ -41,7 +41,7 @@
 		"jest": "^30.0.5",
 		"jest-environment-jsdom": "^30.0.5",
 		"lucide-svelte": "^0.526.0",
-		"obsidian": "latest",
+		"obsidian": "1.16.0",
 		"prettier": "^3.6.2",
 		"sass": "^1.89.2",
 		"svelte": "^5.37.0",
@@ -52,8 +52,8 @@
 	},
 	"dependencies": {
 		"@anthropic-ai/sdk": "^0.98.0",
-		"@codemirror/state": "6.5.3",
-		"@codemirror/view": "6.39.9",
+		"@codemirror/state": "6.7.6",
+		"@codemirror/view": "6.43.13",
 		"@google/genai": "^2.6.0",
 		"@obsidian-ai-providers/sdk": "^1.2.0",
 		"openai": "^6.39.0"

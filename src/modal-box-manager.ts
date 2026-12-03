@@ -116,13 +116,13 @@ class ModelSelectionModal extends Modal {
 				return {
 					value: model.id,
 					label: displayName,
-					model: model,
 				};
 			}
 		);
 
 		// Create the filterable dropdown
 		this.filterableDropdown = new FilterableDropdown(
+			this.app,
 			this.dropdownContainer,
 			options,
 			this.selectedModelId || this.availableModels[0].id,

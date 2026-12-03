@@ -1,4 +1,5 @@
 import { Editor, MarkdownView } from "obsidian";
+import type { App } from "obsidian";
 import { mount, unmount } from "svelte";
 import type { Component } from "svelte";
 import QuickPromptBox from "./components/QuickPromptBox.svelte";
@@ -13,6 +14,7 @@ import type { AIModel, AIProvider } from "./types";
 import type { InputSource } from "./utils/inputSource";
 
 type QuickPromptBoxProps = {
+	app: App;
 	visible: boolean;
 	prompt: string;
 	cid: string;
@@ -94,6 +96,7 @@ export class QuickPromptManager {
 			{
 				target: mountEl,
 				props: {
+					app: this.plugin.app,
 					visible: false,
 					prompt: "",
 					cid: cid,
